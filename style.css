@@ -1,0 +1,66 @@
+:root { --navy: #0f2247; --blue: #2f6fd6; --line: #d8dfeb; --tint: #f3f6fb; }
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; min-height: 100vh; background: #fff; color: #17213a; font: 15px/1.5 Inter, Arial, sans-serif; }
+aside { width: 220px; flex-shrink: 0; background: var(--navy); color: #fff; padding: 24px 14px; }
+.brand { font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+.brand small { display: block; font-size: 13px; font-weight: 400; }
+nav { display: flex; flex-direction: column; gap: 4px; }
+nav button { background: none; border: 0; color: #fff; text-align: left; }
+nav button.active { background: var(--blue); }
+main { flex: 1; min-width: 0; padding: 28px; }
+section { display: none; max-width: 1000px; }
+section.active { display: block; }
+h1 { color: var(--navy); margin-top: 0; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+label { display: block; font-size: 13px; }
+input, select, button { font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); }
+input, select { width: 100%; background: #fff; }
+input[type=search] { margin-bottom: 12px; }
+button { cursor: pointer; background: var(--tint); color: var(--navy); }
+button.primary { background: var(--navy); color: #fff; }
+button.danger { color: #a51d1d; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
+th { background: var(--tint); }
+td input { width: 100px; }
+.num { text-align: right; white-space: nowrap; }
+#total { display: block; font-size: 24px; color: var(--navy); }
+.actions { display: flex; gap: 8px; margin-bottom: 16px; }
+#message { position: fixed; right: 16px; bottom: 16px; background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 6px; }
+#message:empty { display: none; }
+
+/* Invoice sheet (A4 width) */
+#sheet { width: 210mm; max-width: 100%; min-height: 270mm; padding: 10mm; border: 1px solid var(--line); color: #000; }
+#sheet header { display: flex; justify-content: space-between; gap: 16px; border-bottom: 4px double var(--navy); padding-bottom: 12px; }
+#sheet img { max-height: 70px; max-width: 120px; }
+#sheet h2, #sheet p { margin: 4px 0; }
+#sheet table { margin-top: 16px; }
+#sheet th, #sheet td { border: 1px solid #555; }
+.totals { margin: 12px 0 0 auto; width: 260px; }
+.totals p { display: flex; justify-content: space-between; }
+.sign { display: flex; justify-content: space-between; margin-top: 60px; }
+.sign span { border-top: 1px solid #000; width: 180px; text-align: center; }
+.thanks { text-align: center; margin-top: 30px !important; }
+
+@media (max-width: 800px) {
+  body { display: block; }
+  aside { width: 100%; padding: 14px; }
+  .brand { margin-bottom: 10px; }
+  nav { flex-direction: row; flex-wrap: wrap; }
+  main { padding: 16px; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { display: block; min-height: 0; }
+  aside, .actions, #message, section:not(#invoice) { display: none !important; }
+  main { padding: 0; }
+  #invoice { display: block; max-width: none; }
+  #sheet { width: auto; min-height: 0; padding: 0; border: 0; }
+  #sheet h2 { color: #000; }
+  #sheet th { background: none; }
+  tr, .totals, .sign, .thanks { break-inside: avoid; }
+}
