@@ -41,7 +41,13 @@ const validPrice = v => v !== '' && Number(v) >= 0 && Number.isFinite(Number(v))
 const row = cells => `<tr>${cells}</tr>`;
 const empty = text => row(`<td colspan="5">${text}</td>`);
 const button = (action, id, label, style = '') => `<button class="${style}" data-action="${action}" data-id="${safe(id)}">${label}</button>`;
-const label = p => p.category ? `${p.name} (${p.unit}, ${p.category})` : `${p.name} (${p.unit})`;
+const unitName = u => ({ bag: 'Bag', kg: 'KG', piece: 'Piece', carton: 'Carton' })[u] || u;
+// "25 KG Bag". Older products have no size, so only the unit is shown.
+const unitInfo = p => p.size ? `${p.size} ${p.measure} ${unitName(p.unit)}` : unitName(p.unit);
+const label = p => `${p.name} – ${unitInfo(p)}` + (p.category ? ` (${p.category})` : '');
+// Invoice lines saved before this update keep their original description
+const describe = item => item.size ? `${item.name} – ${unitInfo(item)}` : item.name;
+const updatePriceLabel = () => $('priceLabel').textContent = `Price per ${unitName($('pUnit').value)} (PKR) *`;
 
 let timer;
 function say(text) {
@@ -59,8 +65,8 @@ function show(view) {
 function renderProducts() {
   const q = $('pSearch').value.toLowerCase();
   const list = data.products.filter(p => (p.name + ' ' + p.category).toLowerCase().includes(q));
-  $('productRows').innerHTML = list.map(p => row(`<td>${safe(p.name)}</td><td>${safe(p.category)}</td><td>${p.unit}</td>
-    <td class="num">${pkr(p.price)}</td><td>${button('editProduct', p.id, 'Edit')} ${button('deleteProduct', p.id, 'Delete', 'danger')}</td>`)).join('') || empty('No products found. Add one above.');
+  $('productRows').innerHTML = list.map(p => row(`<td>${safe(p.name)}</td><td>${safe(p.category)}</td><td>${safe(unitInfo(p))}</td>
+    <td class="num">${pkr(p.price)} / ${safe(unitName(p.unit))}</td><td>${button('editProduct', p.id, 'Edit')} ${button('deleteProduct', p.id, 'Delete', 'danger')}</td>`)).join('') || empty('No products found. Add one above.');
   $('productList').innerHTML = data.products.map(p => `<option value="${safe(label(p))}"></option>`).join('');
 }
 
@@ -72,8 +78,8 @@ function totals() {
 }
 
 function renderCart() {
-  $('cartRows').innerHTML = cart.map((item, i) => row(`<td>${safe(item.name)}</td>
-    <td><input type="number" step="any" data-field="qty" data-id="${i}" value="${item.qty}" aria-label="Quantity"> ${item.unit}</td>
+  $('cartRows').innerHTML = cart.map((item, i) => row(`<td>${safe(describe(item))}</td>
+    <td><input type="number" step="any" data-field="qty" data-id="${i}" value="${item.qty}" aria-label="Quantity"> ${safe(unitName(item.unit))}</td>
     <td><input type="number" step="0.01" data-field="rate" data-id="${i}" value="${item.rate / 100}" aria-label="Rate"></td>
     <td class="num">${pkr(amount(item))}</td><td>${button('removeItem', i, 'Remove', 'danger')}</td>`)).join('') || empty('No items yet.');
   $('total').textContent = pkr(totals().total);
@@ -98,7 +104,7 @@ function openInvoice(v) {
     <p><b>Contact:</b> ${safe(v.phone || '-')}</p>
     <table>
       <thead><tr><th>#</th><th>Description</th><th>Quantity</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
-      <tbody>${v.items.map((item, i) => row(`<td>${i + 1}</td><td>${safe(item.name)}</td><td>${item.qty} ${item.unit}</td>
+      <tbody>${v.items.map((item, i) => row(`<td>${i + 1}</td><td>${safe(describe(item))}</td><td>${item.qty} ${safe(unitName(item.unit))}</td>
         <td class="num">${pkr(item.rate)}</td><td class="num">${pkr(amount(item))}</td>`)).join('')}</tbody>
     </table>
     <div class="totals">${line('Subtotal', v.subtotal)}${line('Discount', v.discount)}${line('Additional charges', v.charges)}<b>${line('Final payable', v.total)}</b></div>
@@ -113,6 +119,8 @@ const actions = {
     const p = data.products.find(x => x.id === id);
     $('pId').value = p.id; $('pName').value = p.name; $('pCat').value = p.category;
     $('pUnit').value = p.unit; $('pPrice').value = p.price / 100;
+    $('pSize').value = p.size || ''; $('pMeasure').value = p.measure || 'KG';
+    updatePriceLabel();
     $('pName').focus();
   },
   deleteProduct(id) {
@@ -138,14 +146,19 @@ $('productForm').onsubmit = e => {
   e.preventDefault();
   const name = $('pName').value.trim();
   if (!name || !validPrice($('pPrice').value)) return say('Enter a product name and a price of 0 or more.');
+  const unit = $('pUnit').value;
+  const size = Number($('pSize').value);
+  // Size is required for bags and cartons, optional for loose KG and pieces
+  if (size < 0 || !Number.isFinite(size) || (!size && (unit === 'bag' || unit === 'carton'))) return say('Enter a unit size greater than 0.');
   const id = $('pId').value || String(Date.now());
-  const product = { id, name, category: $('pCat').value.trim(), unit: $('pUnit').value, price: paisa($('pPrice').value) };
+  const product = { id, name, category: $('pCat').value.trim(), unit, size: size || null, measure: size ? $('pMeasure').value : null, price: paisa($('pPrice').value) };
   const others = data.products.filter(p => p.id !== id);
   if (others.some(p => label(p).toLowerCase() === label(product).toLowerCase())) return say('This product already exists.');
   if (!commit({ products: [...others, product] })) return;
   e.target.reset(); renderProducts(); say('Product saved.');
 };
-$('productForm').onreset = () => $('pId').value = '';
+$('productForm').onreset = () => { $('pId').value = ''; setTimeout(updatePriceLabel); };
+$('pUnit').onchange = updatePriceLabel;
 
 const picked = () => data.products.find(p => label(p) === $('pick').value);
 $('pick').oninput = () => { if (picked()) $('rate').value = picked().price / 100; };
@@ -157,7 +170,7 @@ $('itemForm').onsubmit = e => {
   if (!p) return say('Choose a product from the list.');
   if (!validQty(qty, p.unit)) return say('Enter a valid quantity (whole number for pieces).');
   if (!validPrice($('rate').value)) return say('Enter a unit price of 0 or more.');
-  cart.push({ name: p.name, unit: p.unit, qty, rate: paisa($('rate').value) });
+  cart.push({ name: p.name, unit: p.unit, size: p.size, measure: p.measure, qty, rate: paisa($('rate').value) });
   e.target.reset(); renderCart(); $('pick').focus();
 };
 
