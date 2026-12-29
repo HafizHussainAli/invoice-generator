@@ -45,6 +45,18 @@ td input { width: 100px; }
 .sign span { border-top: 1px solid #000; width: 180px; text-align: center; }
 .thanks { text-align: center; margin-top: 30px !important; }
 
+/* Light blue invoice theme (screen and print) */
+#sheet, #sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#sheet header { background: #eaf2fd; border: 0; border-top: 6px solid var(--navy); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+#sheet h2 { color: var(--navy); }
+#sheet th { background: #dbe8fb; color: var(--navy); }
+#sheet th, #sheet td { border-color: #9fb4d6; }
+#sheet tbody tr:nth-child(even) { background: #f6f9fe; }
+.totals b p { background: #dbe8fb; color: var(--navy); padding: 8px; border-radius: 6px; font-size: 17px; }
+.totals p { padding: 0 8px; }
+.sign span { border-color: var(--navy); }
+.thanks { background: #eaf2fd; color: var(--navy); padding: 10px; border-radius: 6px; }
+
 @media (max-width: 800px) {
   body { display: block; }
   aside { width: 100%; padding: 14px; }
@@ -60,7 +72,5 @@ td input { width: 100px; }
   main { padding: 0; }
   #invoice { display: block; max-width: none; }
   #sheet { width: auto; min-height: 0; padding: 0; border: 0; }
-  #sheet h2 { color: #000; }
-  #sheet th { background: none; }
   tr, .totals, .sign, .thanks { break-inside: avoid; }
 }
