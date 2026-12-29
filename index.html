@@ -51,8 +51,10 @@
         <input id="pId" type="hidden">
         <label>Name *<input id="pName"></label>
         <label>Category<input id="pCat"></label>
-        <label>Unit<select id="pUnit"><option>bag</option><option>kg</option><option>piece</option><option>carton</option></select></label>
-        <label>Price (PKR) *<input id="pPrice" type="number" min="0" step="0.01"></label>
+        <label>Unit type<select id="pUnit"><option value="bag">Bag</option><option value="kg">KG</option><option value="piece">Piece</option><option value="carton">Carton</option></select></label>
+        <label>Unit size / quantity<input id="pSize" type="number" min="0" step="any" placeholder="e.g. 25"></label>
+        <label>Measurement<select id="pMeasure"><option>KG</option><option>Gram</option><option>Litre</option><option>ML</option><option>Pieces</option></select></label>
+        <label><span id="priceLabel">Price per Bag (PKR) *</span><input id="pPrice" type="number" min="0" step="0.01"></label>
         <button class="primary">Save product</button>
         <button type="reset">Clear</button>
       </form>
