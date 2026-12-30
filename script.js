@@ -1,4 +1,7 @@
 const KEY = 'aliSonsBilling';
+// Payment details printed on invoices. Leave empty to hide the box.
+// Example: ['Bank: your bank name', 'Account title: your name', 'Account no: your number']
+const PAYMENT_INFO = [];
 const $ = id => document.getElementById(id);
 
 // ---------- Data ----------
@@ -94,22 +97,37 @@ function renderHistory() {
 
 function openInvoice(v) {
   const line = (name, value) => `<p><span>${name}</span><span>${pkr(value)}</span></p>`;
+  const payment = PAYMENT_INFO.length
+    ? `<div class="payment"><h3>Payment details</h3>${PAYMENT_INFO.map(text => `<p>${safe(text)}</p>`).join('')}</div>` : '';
   $('sheet').innerHTML = `
     <header>
-      <div><img src="images/shops_logo.png" alt="" onerror="this.remove()">
-        <h2>Ali &amp; Sons Distributors</h2><p>Lahore</p><p>Contact: 0336 7435566</p></div>
-      <div><h2>Invoice</h2><p>${safe(v.number)}</p><p>Date: ${safe(v.date)}</p></div>
+      <svg viewBox="0 0 800 180" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#c49a2c" d="M250 0H800V164C650 126 540 186 420 154C320 126 330 45 250 0Z"/>
+        <path fill="#053416" d="M268 0H800V150C650 112 540 172 430 142C338 116 348 40 268 0Z"/>
+      </svg>
+      <img class="logo" src="images/logo.png" alt="Ali &amp; Sons Distributors">
+      <div class="business"><h2>Ali &amp; Sons Distributors</h2><p>Lahore</p><p>Contact: 0336 7435566</p></div>
     </header>
-    <p><b>Customer:</b> ${safe(v.customer)}</p>
-    <p><b>Contact:</b> ${safe(v.phone || '-')}</p>
-    <table>
-      <thead><tr><th>#</th><th>Description</th><th>Quantity</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
-      <tbody>${v.items.map((item, i) => row(`<td>${i + 1}</td><td>${safe(describe(item))}</td><td>${item.qty} ${safe(unitName(item.unit))}</td>
-        <td class="num">${pkr(item.rate)}</td><td class="num">${pkr(amount(item))}</td>`)).join('')}</tbody>
-    </table>
-    <div class="totals">${line('Subtotal', v.subtotal)}${line('Discount', v.discount)}${line('Additional charges', v.charges)}<b>${line('Final payable', v.total)}</b></div>
+
+    <div class="content">
+      <img class="watermark" src="images/logo.png" alt="">
+      <div class="details">
+        <div><h3>Invoice to</h3><p class="customer">${safe(v.customer)}</p><p>Contact: ${safe(v.phone || '-')}</p></div>
+        <div class="meta"><h1>INVOICE</h1><p><b>Invoice no:</b> ${safe(v.number)}</p><p><b>Date:</b> ${safe(v.date)}</p></div>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Description</th><th>Quantity</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+        <tbody>${v.items.map((item, i) => row(`<td>${i + 1}</td><td>${safe(describe(item))}</td><td>${item.qty} ${safe(unitName(item.unit))}</td>
+          <td class="num">${pkr(item.rate)}</td><td class="num">${pkr(amount(item))}</td>`)).join('')}</tbody>
+      </table>
+      <div class="summary">
+        ${payment}
+        <div class="totals">${line('Subtotal', v.subtotal)}${line('Discount', v.discount)}${line('Additional charges', v.charges)}<div class="final">${line('Final payable', v.total)}</div></div>
+      </div>
+    </div>
+
     <div class="sign"><span>Customer signature</span><span>Authorised signature</span></div>
-    <p class="thanks">Thank you for your business.</p>`;
+    <footer><b>Thank you for your business.</b><span>Ali &amp; Sons Distributors, Lahore | 0336 7435566</span></footer>`;
   show('invoice');
 }
 
